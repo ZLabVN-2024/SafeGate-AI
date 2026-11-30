@@ -1,0 +1,98 @@
+# docker compose up -d --build   -> web: http://127.0.0.1:8001
+# Bản đóng gói (không gắn src/): docker compose -f docker-compose.yml up -d --build
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: checkin
+      POSTGRES_PASSWORD: checkin
+      POSTGRES_DB: checkin
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U checkin"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    image: checkin-backend:latest
+    restart: unless-stopped
+    user: "1000:1000"  # file ghi vào data/ thuộc tài khoản trên máy, không phải root
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CHECKIN_DATABASE_URL: postgresql+psycopg://checkin:checkin@postgres:5432/checkin
+      CHECKIN_JWT_SECRET: ${CHECKIN_JWT_SECRET:?đặt CHECKIN_JWT_SECRET trong .env}
+      CHECKIN_GATEWAY_API_KEY: ${CHECKIN_GATEWAY_API_KEY:-dev-gateway-key}
+    ports:
+      - "8001:8000"  # cổng 8000 trên máy đang có dịch vụ khác dùng
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models:ro
+      - /etc/localtime:/etc/localtime:ro  # giờ và múi giờ theo máy tính
+
+  worker:
+    image: checkin-backend:latest
+    restart: unless-stopped
+    user: "1000:1000"  # file ghi vào data/ thuộc tài khoản trên máy, không phải root
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      CHECKIN_DATABASE_URL: postgresql+psycopg://checkin:checkin@postgres:5432/checkin
+      CHECKIN_JWT_SECRET: ${CHECKIN_JWT_SECRET:?đặt CHECKIN_JWT_SECRET trong .env}
+    volumes:
+      - ./data:/app/data
+      - /etc/localtime:/etc/localtime:ro
+    command: ["checkin", "worker"]
+
+  # Trạm nhận diện: GPU NVIDIA + webcam; nguồn video chọn trên trang Giám sát (webcam / RTSP / video tải lên)
+  station:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    image: checkin-gateway:latest
+    restart: unless-stopped
+    user: "1000:1000"
+    group_add: ["video", "dialout"]  # dialout: cổng USB serial tới ESP32 (barrier)
+    depends_on:
+      api:
+        condition: service_started
+    environment:
+      CHECKIN_API_URL: http://api:8000
+      CHECKIN_GATEWAY_API_KEY: ${CHECKIN_GATEWAY_API_KEY:-dev-gateway-key}
+      CHECKIN_GATEWAY_ID: station-01
+      USER: checkin  # container chạy bằng UID 1000 không có trong /etc/passwd; PyTorch cần tên người dùng
+      TORCHINDUCTOR_CACHE_DIR: /tmp/torchinductor
+      CHECKIN_PREVIEW_INTERVAL_S: ${CHECKIN_PREVIEW_INTERVAL_S:-0.1}
+      CHECKIN_PREVIEW_WIDTH: ${CHECKIN_PREVIEW_WIDTH:-1280}
+      CHECKIN_GATEWAY_FPS: ${CHECKIN_GATEWAY_FPS:-8}
+    command: ["checkin", "gateway", "--camera", "${STATION_CAMERA:-lane-1}", "--mode", "lane", "--serve"]
+    volumes:
+      - ./models:/app/models:ro
+      - ./data:/app/data
+      - ./video test:/app/video test:ro
+      - /etc/localtime:/etc/localtime:ro
+      # Webcam: gắn cả /dev để trạm thấy mọi webcam (tích hợp + USB ngoài) và webcam cắm thêm khi đang chạy.
+      # 81 là major number của thiết bị video4linux (/dev/videoN).
+      - /dev:/dev
+    device_cgroup_rules:
+      - "c 81:* rmw"
+      - "c 188:* rmw"  # /dev/ttyUSB* (ESP32 dùng chip CP210x / CH340)
+      - "c 166:* rmw"  # /dev/ttyACM* (ESP32-S2/S3/C3 cổng USB gốc)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  pgdata:

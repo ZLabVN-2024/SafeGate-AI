@@ -1,0 +1,39 @@
+{
+  "trained_at": "2026-10-18T18:45:42.947579+00:00",
+  "data": "C:\\Users\\DuyenLocal\\Downloads\\motorcycle.v3i.folder.zip",
+  "mapping": {
+    "dream super cub": "cub_50cc",
+    "super cub": "cub_50cc",
+    "cub": "cub_50cc",
+    "wave 110i": "xe_thuong",
+    "wave 125i": "xe_thuong",
+    "wave": "xe_thuong",
+    "pcx": "xe_thuong"
+  },
+  "counts": {
+    "train": {
+      "cub_50cc": 54,
+      "xe_thuong": 183
+    },
+    "val": {
+      "cub_50cc": 22,
+      "xe_thuong": 48
+    },
+    "skipped": {
+      "dream super cub pcx": 2,
+      "wave 110i wave 125i": 1
+    }
+  },
+  "use_all": true,
+  "check_on_val": {
+    "cub_50cc": {
+      "correct": 22,
+      "total": 22
+    },
+    "xe_thuong": {
+      "correct": 48,
+      "total": 48
+    }
+  },
+  "note": "use_all=True: val cũng nằm trong dữ liệu học, con số chỉ để kiểm tra model chạy được."
+}

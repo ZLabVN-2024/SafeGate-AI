@@ -1,0 +1,35 @@
+{
+  "trained_at": "2026-10-27",
+  "data": "data\\uniform_labels\\crops",
+  "negatives": "eval_out\\datasets\\uniform_neg",
+  "counts": {
+    "ao_doan": 616,
+    "dong_phuc_mua_dong": 445,
+    "khong_dong_phuc": 2767,
+    "ao_the_duc": 312
+  },
+  "uniform_labels": [
+    "ao_doan",
+    "dong_phuc_mua_dong",
+    "ao_the_duc"
+  ],
+  "negative_label": "khong_dong_phuc",
+  "top_frac": 0.6,
+  "gate_data": "data\\gate_uniform",
+  "gate_repeat": 5,
+  "note": "Cần thêm ảnh áo thể dục và ảnh áo thường phục sáng màu tại chốt trước khi bỏ ao_the_duc khỏi uniform_review_labels.",
+  "finetuned_from": "models/backup/uniform_cls_2026-10-25.pt (bản trước: models/backup/uniform_cls_2026-10-27-truoc.pt)",
+  "classes": [
+    "ao_doan",
+    "dong_phuc_mua_dong",
+    "khong_dong_phuc",
+    "ao_the_duc"
+  ],
+  "finetune_data": "Ảnh hành lang data/ẢNH ĐỒNG PHỤC*, 2.132 người COCO val2017 + Penn-Fudan (thường phục), ảnh chốt từ 5 video 'video test' (áo thể dục: 3 lượt video jzw)",
+  "finetune": "huấn luyện trên GPU (ảnh để sẵn trên GPU, tăng cường dữ liệu trên GPU), 20 epoch, đào ảnh khó thường phục",
+  "eval_leave_one_out": "Đồng phục đúng 22/25 người khi video/lượt đó không có trong dữ liệu học; 2 người ra 'chưa rõ'; 1 áo hồng bị nhận là áo thể dục -> luật uniform_review_labels tạm để áo thể dục ở mức 'cần xem lại'",
+  "blue_data": "tools/finetune/build_blue.py: ~3.680 ảnh thường phục tô 9 tông xanh (gồm xanh than/xanh xám tối) trên phần áo -> khong_dong_phuc; ~520 ảnh áo đoàn thật tô lại các tông xanh dương -> ao_doan. Thêm testfinal (áo phông xanh than thật = thường phục).",
+  "eval_blue": "Áo xanh thường phục tô màu bị nhận là áo đoàn: model cũ 11/42; bản mới demo2 0/9; bỏ-một-video (bản 1): jn8 0/18, jyb 0/12, jzw 3/24",
+  "eval_leave_one_out_new": "jn8 4/5 (1 'chưa rõ'), jyb 1/4 (2 áo đoàn thật ra 'chưa rõ', áo hồng -> áo thể dục: lỗi cũ), jzw: áo thể dục chỉ có trong jzw nên bỏ jzw thì không học được (công thức cũ cũng vậy). Chưa chạy xong kam4/qwx/demo1/demo3.",
+  "eval_testfinal_unseen": "Bỏ testfinal khi học: áo phông xanh than từ 'áo đoàn' (model cũ 0,91) thành 'không đồng phục 0,72' -> 'chưa rõ'; 4 đồng phục mùa đông: 3 đạt, 1 'chưa rõ' (0,75)"
+}

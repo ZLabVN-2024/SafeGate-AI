@@ -1,0 +1,14 @@
+# Chế độ phát triển (docker compose tự đọc file này): gắn src/ vào container.
+# Sửa giao diện (src/checkin/backend/static/) chỉ cần tải lại trình duyệt; sửa Python thì API tự nạp lại.
+# Đóng gói/triển khai thì bỏ qua file này: docker compose -f docker-compose.yml up -d --build
+services:
+  api:
+    volumes:
+      - ./src:/app/src
+    command: ["sh", "-c", "checkin init-db && checkin api --host 0.0.0.0 --port 8000 --reload"]
+  worker:
+    volumes:
+      - ./src:/app/src
+  station:
+    volumes:
+      - ./src:/app/src

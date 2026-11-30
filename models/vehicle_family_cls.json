@@ -1,0 +1,15 @@
+{
+  "trained_at": "2026-10-27",
+  "data": "data\\vehicle_crops",
+  "counts": {
+    "xe_dap": 1954,
+    "xe_dien": 6863,
+    "xe_may": 3318
+  },
+  "note": "demo2 (xe dáng Vespa) ra xe điện 1,00.",
+  "finetuned_from": "models/backup/vehicle_family_cls_2026-10-23.pt (bản trước: models/backup/vehicle_family_cls_2026-10-27-truoc.pt)",
+  "finetune_data": "Ảnh cắt tại chốt 8 video (5 video 'video test' + demo1 + demo3 Honda Wave xe số + testfinal 4 xe điện) + 15 ảnh data/ẢNH XE. KHÔNG dùng ảnh web: thử thêm ~1.450 ảnh xe máy xăng (ImageNet, Wikimedia) làm xe đạp điện đỏ testfinal bị gọi là xe máy, mà không giúp nhận Wave chưa thấy",
+  "finetune": "khóa 9 lớp đầu, 15 epoch, AdamW lr0=0.002 (mở khóa toàn bộ cho kết quả kém hơn)",
+  "eval_leave_one_video_out": "Bỏ testfinal: 4/4 xe điện đúng (0,84-1,00). Bỏ demo3: Wave ra xe điện 0,57 / xe máy 0,42 (sai, giống bản có ảnh web) -> cần thêm video xe số/xe ga xăng thật tại chốt. 19/19 lượt các video khác đúng.",
+  "rule": "checkin.vision.vehicle_family.MOTO_MIN_CONFIDENCE = 0,85: xe máy xăng dưới ngưỡng -> 'chưa rõ' (cần xem lại), không bắt lỗi"
+}

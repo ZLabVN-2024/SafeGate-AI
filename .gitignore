@@ -1,0 +1,70 @@
+# Chỉ đưa mã nguồn, cấu hình chạy, model tùy chỉnh và video demo lên Git.
+/*
+!/.gitignore
+!/.dockerignore
+!/.env.example
+!/README.md
+!/CAI_DAT.md
+!/cai_dat.ps1
+!/pyproject.toml
+!/uv.lock
+!/alembic.ini
+!/Dockerfile
+!/Dockerfile.gateway
+!/docker-compose.yml
+!/docker-compose.override.yml
+!/src/
+!/docs/
+!/models/
+!/tools/
+!/video test/
+
+/docs/*
+!/docs/*.md
+
+# Model pretrained được tải bằng `checkin models`; bỏ backup và kết quả train.
+/models/*
+!/models/README.md
+!/models/helmet.pt
+!/models/helmet.json
+!/models/uniform_cls.pt
+!/models/uniform_cls.json
+!/models/vehicle_cls.pt
+!/models/vehicle_cls.json
+!/models/vehicle_family_cls.pt
+!/models/vehicle_family_cls.json
+
+# Giữ script, không giữ ảnh crop, nhãn huấn luyện và kết quả chạy.
+/tools/*
+!/tools/finetune/
+/tools/finetune/*
+!/tools/finetune/*.py
+!/tools/finetune/README.md
+
+# Ba video đầu vào và hai video giới thiệu/demo đã dựng.
+/video test/*
+!/video test/README.md
+!/video test/demo1.mp4
+!/video test/demo2.mp4
+!/video test/demo3.mp4
+!/video test/ket_qua_demo/
+/video test/ket_qua_demo/*
+!/video test/ket_qua_demo/SafeGate_AI_gioi_thieu.mp4
+!/video test/ket_qua_demo/SafeGate_AI_video_final.mp4
+
+# Không đưa thông tin đăng nhập hoặc tệp phát sinh vào mã nguồn.
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store
+Thumbs.db

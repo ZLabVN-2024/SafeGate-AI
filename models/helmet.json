@@ -1,0 +1,8 @@
+{
+  "finetuned_from": "models/backup/helmet_2026-10-orig.pt",
+  "trained_at": "2026-10-27",
+  "classes": {"0": "helmet", "1": "no_helmet"},
+  "finetune_data": "315 ảnh vùng đầu tại chốt từ 6 video (video test/ + demo1) gán nhãn theo lượt, 151 ảnh trường (hành lang: đầu trần; ẢNH XE: đội mũ)",
+  "eval": "Bỏ demo1 + qwx khỏi dữ liệu học: 8/8 người đúng (mũ xám đậm + khẩu trang trước đây ra 'không mũ'). Toàn bộ 6 video: 24/24, không ai đội mũ bị báo không mũ.",
+  "note": "Gộp phiếu ở checkin.gateway.tracks.aggregate_helmet: có mũ chỉ cần đa số khung; không mũ giữ chặt."
+}
