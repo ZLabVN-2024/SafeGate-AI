@@ -4,7 +4,7 @@ Giọng đọc: Microsoft Edge neural TTS (cần mạng, `pip install edge-tts`)
 hay dữ liệu học sinh. Tiếng chuông: tự tổng hợp. Cần ffmpeg để chuyển sang WAV 24 kHz mono và chuẩn hóa âm lượng.
 
     python tools/audio/make_audio.py                 # tạo lại tất cả
-    python tools/audio/make_audio.py --voice vi-VN-NamMinhNeural   # giọng nam
+    python tools/audio/make_audio.py --voice vi-VN-HoaiMyNeural   # giọng nữ (mặc định: giọng nam NamMinh)
 
 Muốn đổi câu: sửa VOICE_LINES rồi chạy lại. Muốn dùng file thu âm riêng: ghi đè file .wav cùng tên (WAV PCM 16-bit).
 """
@@ -23,14 +23,14 @@ RATE = 24000
 
 # Tên file -> câu đọc. Thứ tự phát do checkin.audio.cues() quyết định.
 VOICE_LINES = {
-    "pass": "Hợp lệ. Mời em vào trường.",
-    "staff": "Kính chào thầy cô.",
-    "unknown": "Chưa nhận diện được khuôn mặt. Mời em gặp thầy cô trực cổng.",
-    "look_at_camera": "Mời em nhìn thẳng vào camera.",
-    "fail_helmet": "Em chưa đội mũ bảo hiểm.",
-    "fail_vehicle": "Phương tiện không đúng quy định.",
-    "fail_uniform": "Em chưa mặc đúng đồng phục.",
-    "violation": "Mời em gặp thầy cô trực cổng.",
+    "pass": "Hợp lệ. Mời bạn vào trường.",
+    "staff": "Kính chào thầy cô. Mời thầy cô đi qua.",
+    "unknown": "Chưa nhận diện được khuôn mặt. Mời bạn gặp thầy cô trực cổng.",
+    "look_at_camera": "Mời bạn nhìn thẳng vào camera.",
+    "fail_helmet": "Bạn chưa đội mũ bảo hiểm.",
+    "fail_vehicle": "Phương tiện của bạn không đúng quy định.",
+    "fail_uniform": "Bạn chưa mặc đúng đồng phục.",
+    "violation": "Mời bạn gặp thầy cô trực cổng.",
 }
 
 # Tiếng chuông: (tần số Hz, thời điểm bắt đầu s); giống tiếng báo cũ trên trang Giám sát
@@ -90,14 +90,18 @@ async def write_voice(path: Path, text: str, voice: str, rate: str) -> None:
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--voice", default="vi-VN-HoaiMyNeural")
+    ap.add_argument("--voice", default="vi-VN-NamMinhNeural")
     ap.add_argument("--rate", default="+0%", help="tốc độ đọc, VD: -10%%")
+    ap.add_argument("--only", nargs="*", help="chỉ tạo các câu này (tên file, không đuôi)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for name, notes in CHIMES.items():
         write_chime(OUT / f"{name}.wav", notes)
         print("chuông", name, flush=True)
+    only = set(args.only or VOICE_LINES)
     for name, text in VOICE_LINES.items():
+        if name not in only:
+            continue
         await write_voice(OUT / f"{name}.wav", text, args.voice, args.rate)
         print("giọng ", name, "-", text, flush=True)
 

@@ -21,10 +21,10 @@ VIOLATION_ORDER = ("helmet", "vehicle", "uniform")
 def cues(event: dict[str, Any], detail: bool = True) -> list[str]:
     """Tên các file cần phát (không đuôi) cho kết quả một lượt.
 
-    - Thầy cô / nhân viên: chuông đạt + "Kính chào thầy cô".
+    - Thầy cô / nhân viên: chuông đạt + "Kính chào thầy cô. Mời thầy cô đi qua".
     - Chưa nhận diện: chuông thông báo + "Chưa nhận diện được…".
-    - Có vi phạm: chuông cảnh báo + từng lỗi (mũ, phương tiện, đồng phục) nếu detail, rồi "Mời em gặp thầy cô trực cổng".
-    - Còn lại (đạt, kể cả tiêu chí "chưa rõ" không chặn): chuông đạt + "Hợp lệ, mời em vào trường".
+    - Có vi phạm: chuông cảnh báo + từng lỗi (mũ, phương tiện, đồng phục) nếu detail, rồi "Mời bạn gặp thầy cô trực cổng".
+    - Còn lại (đạt, kể cả tiêu chí "chưa rõ" không chặn): chuông đạt + "Hợp lệ. Mời bạn vào trường".
     """
     from checkin.rules import is_exempt
 

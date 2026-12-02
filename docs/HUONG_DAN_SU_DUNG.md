@@ -122,21 +122,21 @@ Khi loa được bật, hệ thống chỉ đọc lời chào kèm **tên gọi*
 
 ### Âm thanh cảnh báo
 
-Mỗi lượt qua cổng phát một tiếng chuông kèm câu đọc tiếng Việt thu sẵn:
+Mỗi lượt qua cổng phát một tiếng chuông kèm câu đọc tiếng Việt thu sẵn (giọng nam):
 
 | Kết quả | Âm thanh |
 |---|---|
-| Hợp lệ | chuông ngắn + "Hợp lệ. Mời em vào trường." |
-| Thầy cô / nhân viên | chuông ngắn + "Kính chào thầy cô." |
-| Vi phạm | chuông cảnh báo + từng lỗi ("Em chưa đội mũ bảo hiểm." / "Phương tiện không đúng quy định." / "Em chưa mặc đúng đồng phục.") + "Mời em gặp thầy cô trực cổng." |
-| Chưa nhận diện | chuông thông báo + "Chưa nhận diện được khuôn mặt. Mời em gặp thầy cô trực cổng." |
-| Trạm chờ người nhìn vào camera | "Mời em nhìn thẳng vào camera." |
+| Hợp lệ | chuông ngắn + "Hợp lệ. Mời bạn vào trường." |
+| Thầy cô / nhân viên | chuông ngắn + "Kính chào thầy cô. Mời thầy cô đi qua." |
+| Vi phạm | chuông cảnh báo + từng lỗi ("Bạn chưa đội mũ bảo hiểm." / "Phương tiện của bạn không đúng quy định." / "Bạn chưa mặc đúng đồng phục.") + "Mời bạn gặp thầy cô trực cổng." |
+| Chưa nhận diện | chuông thông báo + "Chưa nhận diện được khuôn mặt. Mời bạn gặp thầy cô trực cổng." |
+| Trạm chờ người nhìn vào camera | "Mời bạn nhìn thẳng vào camera." |
 
 - **Trên trang Giám sát** (máy tính / màn hình tại cổng): bấm nút chuông trên thanh công cụ để bật / tắt. Trình duyệt chỉ
   cho phát tiếng sau khi người dùng bấm vào trang một lần.
 - **Tại trạm** (loa cắm vào máy chạy trạm): quản trị viên bật `audio_enabled` trong **Cấu hình luật**. Nếu trạm và trang
   Giám sát chạy trên cùng một máy thì chỉ bật một trong hai để tiếng không bị lặp.
-- `audio_violation_detail` = `false`: không đọc tên lỗi trước mọi người, chỉ đọc "Mời em gặp thầy cô trực cổng".
+- `audio_violation_detail` = `false`: không đọc tên lỗi trước mọi người, chỉ đọc "Mời bạn gặp thầy cô trực cổng".
 - File âm thanh nằm ở `src/checkin/backend/static/audio/`. Muốn đổi câu: sửa `tools/audio/make_audio.py` rồi chạy
   `python tools/audio/make_audio.py` (cần mạng và `pip install edge-tts`), hoặc ghi đè bằng file thu âm riêng
   (WAV, cùng tên file).

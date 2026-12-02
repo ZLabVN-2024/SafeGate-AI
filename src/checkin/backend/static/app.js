@@ -1936,7 +1936,7 @@ const PolicyView = {
       evidence_retention_days: "Số ngày giữ ảnh/clip bằng chứng",
       evidence_clip_enabled: "Ghi clip video ngắn cho mỗi lượt vào",
       audio_enabled: "Phát âm thanh cảnh báo thu sẵn tại trạm (loa nối với máy trạm): chuông + giọng đọc đạt / vi phạm / chưa nhận diện",
-      audio_violation_detail: "Đọc cụ thể từng lỗi (mũ, phương tiện, đồng phục); tắt = chỉ đọc 'Mời em gặp thầy cô trực cổng'",
+      audio_violation_detail: "Đọc cụ thể từng lỗi (mũ, phương tiện, đồng phục); tắt = chỉ đọc 'Mời bạn gặp thầy cô trực cổng'",
       tts_enabled: "Phát loa (worker nền)",
       tts_messages: "Nội dung loa; {short_name} = tên gọi",
       gallery_version: "Tự tăng khi dữ liệu khuôn mặt thay đổi",
@@ -2164,7 +2164,7 @@ function overallVerdict(e, layers) {
   if (fails.length) return { tone: "fail", title: "Vi phạm", sub: fails.map((l) => l.label).join(" · ") };
   if (!e.person) return { tone: "unknown", title: "Chưa nhận diện", sub: "Mời gặp giám thị trực cổng" };
   if (layers.some((l) => l.tone === "unknown")) return { tone: "unknown", title: "Cần xem lại", sub: "Có tiêu chí chưa xác định chắc chắn" };
-  return { tone: "pass", title: "Hợp lệ", sub: "Mời em qua cổng" };
+  return { tone: "pass", title: "Hợp lệ", sub: "Mời bạn qua cổng" };
 }
 const verdictOf = (e) => overallVerdict(e, analyzeLayers(e));
 
