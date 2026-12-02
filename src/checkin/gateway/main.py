@@ -260,8 +260,11 @@ def run_gateway(
     if mode == "lane":
         from checkin.tts import BackgroundSpeaker
 
+        from checkin.audio import CuePlayer
+
         speaker = BackgroundSpeaker(int(policy.get("tts_voice_rate") or 170)) if policy.get("tts_enabled") else None
-        announcer = LaneAnnouncer(speaker, policy)
+        # Trình phát luôn sẵn sàng; bật / tắt bằng policy audio_enabled (đổi trên web, trạm nhận ở lần đồng bộ kế tiếp)
+        announcer = LaneAnnouncer(speaker, policy, play=CuePlayer())
         if sync:
             sync.on_policy = lambda pol: setattr(announcer, "policy", {**pol, **(policy_override or {})})
     # Barrier qua USB serial (ESP32): chỉ ở chế độ chốt

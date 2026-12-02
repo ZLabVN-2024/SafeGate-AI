@@ -60,7 +60,7 @@ services:
     image: checkin-gateway:latest
     restart: unless-stopped
     user: "1000:1000"
-    group_add: ["video", "dialout"]  # dialout: cổng USB serial tới ESP32 (barrier)
+    group_add: ["video", "dialout", "audio"]  # dialout: cổng USB serial tới ESP32 (barrier); audio: loa
     depends_on:
       api:
         condition: service_started
@@ -73,12 +73,15 @@ services:
       CHECKIN_PREVIEW_INTERVAL_S: ${CHECKIN_PREVIEW_INTERVAL_S:-0.1}
       CHECKIN_PREVIEW_WIDTH: ${CHECKIN_PREVIEW_WIDTH:-1280}
       CHECKIN_GATEWAY_FPS: ${CHECKIN_GATEWAY_FPS:-8}
+      # Loa của máy: phát âm thanh cảnh báo qua máy chủ âm thanh (PulseAudio / PipeWire) của tài khoản UID 1000
+      PULSE_SERVER: unix:/run/pulse/native
     command: ["checkin", "gateway", "--camera", "${STATION_CAMERA:-lane-1}", "--mode", "lane", "--serve"]
     volumes:
       - ./models:/app/models:ro
       - ./data:/app/data
       - ./video test:/app/video test:ro
       - /etc/localtime:/etc/localtime:ro
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse:/run/pulse
       # Webcam: gắn cả /dev để trạm thấy mọi webcam (tích hợp + USB ngoài) và webcam cắm thêm khi đang chạy.
       # 81 là major number của thiết bị video4linux (/dev/videoN).
       - /dev:/dev
@@ -86,6 +89,7 @@ services:
       - "c 81:* rmw"
       - "c 188:* rmw"  # /dev/ttyUSB* (ESP32 dùng chip CP210x / CH340)
       - "c 166:* rmw"  # /dev/ttyACM* (ESP32-S2/S3/C3 cổng USB gốc)
+      - "c 116:* rmw"  # /dev/snd/* (ALSA): loa khi máy không chạy PulseAudio / PipeWire
     deploy:
       resources:
         reservations:

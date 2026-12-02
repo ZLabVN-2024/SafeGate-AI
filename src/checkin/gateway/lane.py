@@ -603,9 +603,18 @@ class LaneAnnouncer:
     Không đọc tên đầy đủ hay nội dung vi phạm (mục 14): vi phạm chỉ đọc câu chung, chi tiết xem trên màn hình.
     """
 
-    def __init__(self, say: Callable[[str], None] | None, policy: dict[str, Any]):
+    def __init__(
+        self,
+        say: Callable[[str], None] | None,
+        policy: dict[str, Any],
+        play: Callable[[list[str]], None] | None = None,
+    ):
         self.say = say
         self.policy = policy
+        self.play = play  # phát file âm thanh thu sẵn (checkin.audio.CuePlayer)
+
+    def _audio(self) -> bool:
+        return self.play is not None and bool(self.policy.get("audio_enabled"))
 
     def message(self, key: str, **kw) -> str:
         from checkin.rules import DEFAULT_POLICY
@@ -618,11 +627,25 @@ class LaneAnnouncer:
             return text
 
     def prompt(self, key: str) -> None:
+        from checkin.audio import AUDIO_DIR
+
+        if self._audio() and (AUDIO_DIR / f"{key}.wav").is_file():
+            self.play([key])
+            return
         self._say(self.message(key))
 
     def result(self, event: dict[str, Any]) -> str:
         from checkin.rules import is_exempt
 
+        if self._audio():
+            from checkin.audio import cues
+
+            names = cues(event, detail=bool(self.policy.get("audio_violation_detail", True)))
+            try:
+                self.play(names)
+            except Exception:
+                log.exception("Lỗi phát âm thanh")
+            return "âm thanh: " + ", ".join(names)
         person = event.get("person")
         if person is None:
             text = self.message("unknown")
