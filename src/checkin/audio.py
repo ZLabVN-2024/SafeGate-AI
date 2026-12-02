@@ -18,26 +18,44 @@ AUDIO_DIR = Path(__file__).resolve().parent / "backend" / "static" / "audio"
 VIOLATION_ORDER = ("helmet", "vehicle", "uniform")
 
 
+MERGE_WINDOW_S = 0.5  # xe chở nhiều người: chờ kết quả các người cùng lượt xe rồi thông báo một lần
+
+
 def cues(event: dict[str, Any], detail: bool = True) -> list[str]:
-    """Tên các file cần phát (không đuôi) cho kết quả một lượt.
+    """Tên các file cần phát (không đuôi) cho kết quả một người (xem cues_many).
 
     - Thầy cô / nhân viên: chuông đạt + "Kính chào thầy cô. Mời thầy cô đi qua".
     - Chưa nhận diện: chuông thông báo + "Chưa nhận diện được…".
     - Có vi phạm: chuông cảnh báo + từng lỗi (mũ, phương tiện, đồng phục) nếu detail, rồi "Mời bạn gặp thầy cô trực cổng".
     - Còn lại (đạt, kể cả tiêu chí "chưa rõ" không chặn): chuông đạt + "Hợp lệ. Mời bạn vào trường".
     """
+    return cues_many([event], detail)
+
+
+def cues_many(events: list[dict[str, Any]], detail: bool = True) -> list[str]:
+    """Một thông báo cho cả lượt xe (một hoặc nhiều người), ưu tiên: vi phạm > chưa nhận diện > hợp lệ > thầy cô.
+
+    Vi phạm đọc gộp các lỗi của mọi người trên xe, mỗi lỗi một lần.
+    """
     from checkin.rules import is_exempt
 
-    person = event.get("person")
-    if person is not None and (event.get("exempt") or is_exempt(person.get("person_type"))):
-        return ["chime_pass", "staff"]
-    if person is None:
-        return ["chime_info", "unknown"]
-    fails = {v.get("violation_type") for v in event.get("violations") or [] if v.get("result") == "fail"}
+    fails: set[str] = set()
+    unknown = student = False
+    for ev in events:
+        person = ev.get("person")
+        if person is None:
+            unknown = True
+        elif not (ev.get("exempt") or is_exempt(person.get("person_type"))):
+            student = True
+            fails |= {v.get("violation_type") for v in ev.get("violations") or [] if v.get("result") == "fail"}
     if fails:
         specific = [f"fail_{t}" for t in VIOLATION_ORDER if t in fails] if detail else []
         return ["chime_fail", *specific, "violation"]
-    return ["chime_pass", "pass"]
+    if unknown:
+        return ["chime_info", "unknown"]
+    if student:
+        return ["chime_pass", "pass"]
+    return ["chime_pass", "staff"]
 
 
 def _linux_player() -> list[str] | None:

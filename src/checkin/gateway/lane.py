@@ -11,6 +11,7 @@ Hệ thống chỉ thông báo, không điều khiển thanh chắn.
 """
 
 import logging
+import threading
 import time
 import uuid
 from collections import deque
@@ -612,6 +613,12 @@ class LaneAnnouncer:
         self.say = say
         self.policy = policy
         self.play = play  # phát file âm thanh thu sẵn (checkin.audio.CuePlayer)
+        # Gộp kết quả các người cùng một lượt xe: visit -> các event; visit -> chuỗi đã phát
+        self._visit_events: dict[Any, list[dict[str, Any]]] = {}
+        self._visit_played: dict[Any, list[str]] = {}
+        self._visit_pending: set[Any] = set()
+        self._visit_seen: dict[Any, float] = {}  # số lượt xe đếm lại từ 1 khi đổi nguồn video: quá 15 giây là lượt mới
+        self._lock = threading.Lock()
 
     def _audio(self) -> bool:
         return self.play is not None and bool(self.policy.get("audio_enabled"))
@@ -634,18 +641,66 @@ class LaneAnnouncer:
             return
         self._say(self.message(key))
 
-    def result(self, event: dict[str, Any]) -> str:
+    def _audio_result(self, event: dict[str, Any], visit: Any) -> str:
+        """Xe chở nhiều người: gom kết quả cả lượt xe trong MERGE_WINDOW_S rồi phát một lần (không đọc chồng).
+
+        Người đến muộn sau khi đã phát: gom lại cả lượt, chỉ phát thêm khi kết luận thay đổi (VD: thêm lỗi).
+        """
+        from checkin.audio import MERGE_WINDOW_S
+
+        if visit is None:
+            visit = ((event.get("observations") or {}).get("lane") or {}).get("visit")
+        if visit is None:
+            self._play_names([event])
+            return "âm thanh: phát ngay"
+        with self._lock:
+            now = time.monotonic()
+            if now - self._visit_seen.get(visit, -1e9) > 15:
+                self._visit_events.pop(visit, None)
+                self._visit_played.pop(visit, None)
+            self._visit_seen[visit] = now
+            self._visit_events.setdefault(visit, []).append(event)
+            if visit in self._visit_pending:
+                return f"âm thanh: gộp vào lượt xe {visit}"
+            self._visit_pending.add(visit)
+            for old in list(self._visit_events)[:-20]:  # chỉ nhớ 20 lượt xe gần nhất
+                self._visit_events.pop(old, None)
+                self._visit_played.pop(old, None)
+                self._visit_seen.pop(old, None)
+        t = threading.Timer(MERGE_WINDOW_S, self._flush_visit, (visit,))
+        t.daemon = True
+        t.start()
+        return f"âm thanh: chờ gộp lượt xe {visit}"
+
+    def _flush_visit(self, visit: Any) -> None:
+        from checkin.audio import cues_many
+
+        with self._lock:
+            self._visit_pending.discard(visit)
+            evs = list(self._visit_events.get(visit) or [])
+            names = cues_many(evs, detail=bool(self.policy.get("audio_violation_detail", True)))
+            if self._visit_played.get(visit) == names:
+                return
+            self._visit_played[visit] = names
+        log.info("Loa lượt xe %s (%d người): %s", visit, len(evs), ", ".join(names))
+        self._safe_play(names)
+
+    def _play_names(self, events: list[dict[str, Any]]) -> None:
+        from checkin.audio import cues_many
+
+        self._safe_play(cues_many(events, detail=bool(self.policy.get("audio_violation_detail", True))))
+
+    def _safe_play(self, names: list[str]) -> None:
+        try:
+            self.play(names)
+        except Exception:
+            log.exception("Lỗi phát âm thanh")
+
+    def result(self, event: dict[str, Any], visit: Any = None) -> str:
         from checkin.rules import is_exempt
 
         if self._audio():
-            from checkin.audio import cues
-
-            names = cues(event, detail=bool(self.policy.get("audio_violation_detail", True)))
-            try:
-                self.play(names)
-            except Exception:
-                log.exception("Lỗi phát âm thanh")
-            return "âm thanh: " + ", ".join(names)
+            return self._audio_result(event, visit)
         person = event.get("person")
         if person is None:
             text = self.message("unknown")

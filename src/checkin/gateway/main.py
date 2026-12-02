@@ -391,7 +391,7 @@ def run_gateway(
             person = {"full_name": names.get(pid, f"#{pid}"), "person_type": ptype} if pid else None
             panel["blocks"][d.meta["event_id"]].append(verdict(viol, person if exempt else None, preview=True))
             render_panel()
-            spoken = announcer.result({"person": person, "violations": viol, "exempt": exempt})
+            spoken = announcer.result({"person": person, "violations": viol, "exempt": exempt}, visit=lane.get("visit"))
             log.info("Chốt %s: %s | loa: %s", camera_id, panel["blocks"][d.meta["event_id"]][-1][0], spoken)
         encoder(d)
 

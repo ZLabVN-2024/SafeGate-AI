@@ -81,7 +81,10 @@ async def write_voice(path: Path, text: str, voice: str, rate: str) -> None:
                 # cắt khoảng lặng đầu/cuối, chuẩn hóa âm lượng để các câu to đều nhau
                 "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
                 "silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
-                "loudnorm=I=-16:TP=-1.5:LRA=11,apad=pad_dur=0.15",
+                "loudnorm=I=-16:TP=-1.5:LRA=11,"
+                # rút khoảng nghỉ giữa hai câu (TTS để ~1 giây) xuống còn ~0,6 giây cho liền mạch
+                "silenceremove=stop_periods=-1:stop_duration=0.3:stop_threshold=-45dB:stop_silence=0.3,"
+                "apad=pad_dur=0.15",
                 "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le", str(path),
             ],
             check=True,

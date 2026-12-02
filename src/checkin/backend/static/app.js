@@ -2186,12 +2186,39 @@ function chime(kind) {
 
 // Âm thanh cảnh báo thu sẵn (/static/audio/*.wav), cùng quy tắc với checkin.audio.cues() ở trạm
 const AUDIO_ORDER = ["helmet", "vehicle", "uniform"];
-function audioCues(e, detail = true) {
-  if (isExemptEvent(e)) return ["chime_pass", "staff"];
-  if (!e.person) return ["chime_info", "unknown"];
-  const fails = new Set((e.violations || []).filter((v) => v.result === "fail").map((v) => v.violation_type));
+// Một thông báo cho cả lượt xe: vi phạm (gộp lỗi của mọi người) > chưa nhận diện > hợp lệ > thầy cô
+function audioCues(events, detail = true) {
+  const fails = new Set(); let unknown = false; let student = false;
+  for (const e of [].concat(events)) {
+    if (!e.person) unknown = true;
+    else if (!isExemptEvent(e)) {
+      student = true;
+      (e.violations || []).filter((v) => v.result === "fail").forEach((v) => fails.add(v.violation_type));
+    }
+  }
   if (fails.size) return ["chime_fail", ...(detail ? AUDIO_ORDER.filter((t) => fails.has(t)).map((t) => "fail_" + t) : []), "violation"];
-  return ["chime_pass", "pass"];
+  if (unknown) return ["chime_info", "unknown"];
+  return ["chime_pass", student ? "pass" : "staff"];
+}
+// Xe chở nhiều người: chờ 0,5 giây gom kết quả cả lượt rồi phát một lần; người đến muộn chỉ phát thêm khi kết luận đổi
+const visitAudio = new Map();
+function announceVisit(e) {
+  const visit = ((e.observations || {}).lane || {}).visit;
+  if (visit == null) { playCues(audioCues(e)); return; }
+  const key = e.camera_id + ":" + visit;
+  let st = visitAudio.get(key);
+  // số lượt xe đếm lại từ 1 khi trạm đổi nguồn video: quá 15 giây coi là lượt mới
+  if (!st || Date.now() - st.seen > 15000) { st = { events: [], played: "", timer: null }; visitAudio.delete(key); visitAudio.set(key, st); }
+  st.seen = Date.now();
+  if (visitAudio.size > 20) visitAudio.delete(visitAudio.keys().next().value);
+  st.events.push(e);
+  if (st.timer) return;
+  st.timer = setTimeout(() => {
+    st.timer = null;
+    const names = audioCues(st.events);
+    if (names.join() === st.played) return;
+    st.played = names.join(); playCues(names);
+  }, 500);
 }
 // Phát lần lượt; nhiều người cùng lượt thì xếp hàng (giữ tối đa 3 lượt chờ), lỗi tải file thì quay về tiếng bíp
 const cuePlayer = { queue: [], playing: false, cache: {} };
@@ -2574,7 +2601,7 @@ const MonitorView = {
       const who = e.person ? e.person.full_name + (e.person.class_name ? " · " + e.person.class_name : "") : "";
       banner.value = { event_id: e.event_id, tone: v.tone, title: v.title, name: who, sub: v.sub };
       clearTimeout(bannerTimer); bannerTimer = setTimeout(() => (banner.value = null), 4500);
-      if (sound.value) playCues(audioCues(e));
+      if (sound.value) announceVisit(e);
     };
 
     watch(() => props.lastMessage, (m) => {
