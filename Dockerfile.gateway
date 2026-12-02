@@ -28,6 +28,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-co
 # Barrier qua USB serial (ESP32)
 RUN --mount=type=cache,target=/root/.cache/pip pip install "pyserial>=3.5"
 
+# Âm thanh cảnh báo tại trạm: paplay (qua PulseAudio / PipeWire của máy) hoặc aplay (ALSA trực tiếp)
+RUN apt-get update && apt-get install -y --no-install-recommends pulseaudio-utils alsa-utils \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install --no-deps --no-build-isolation -e .

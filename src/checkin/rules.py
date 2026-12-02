@@ -59,6 +59,11 @@ DEFAULT_POLICY: dict[str, Any] = {
     # Bằng chứng
     "evidence_retention_days": 30,
     "evidence_clip_enabled": False,
+    # Âm thanh cảnh báo thu sẵn (static/audio) phát tại trạm: chuông + câu đọc theo kết quả đạt / vi phạm / chưa nhận
+    # diện. Bật thì dùng thay cho đọc TTS. Trang Giám sát trên trình duyệt có nút bật/tắt âm thanh riêng.
+    "audio_enabled": False,
+    # Đọc cụ thể từng lỗi (mũ, phương tiện, đồng phục); tắt thì chỉ đọc câu chung "Mời em gặp thầy cô trực cổng"
+    "audio_violation_detail": True,
     # Loa
     "tts_enabled": False,
     "tts_voice_rate": 170,

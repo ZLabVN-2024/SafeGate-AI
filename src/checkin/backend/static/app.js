@@ -1935,6 +1935,8 @@ const PolicyView = {
       uniform_min_confidence: "Độ tin cậy tối thiểu để kết luận đồng phục; thấp hơn = Chưa rõ",
       evidence_retention_days: "Số ngày giữ ảnh/clip bằng chứng",
       evidence_clip_enabled: "Ghi clip video ngắn cho mỗi lượt vào",
+      audio_enabled: "Phát âm thanh cảnh báo thu sẵn tại trạm (loa nối với máy trạm): chuông + giọng đọc đạt / vi phạm / chưa nhận diện",
+      audio_violation_detail: "Đọc cụ thể từng lỗi (mũ, phương tiện, đồng phục); tắt = chỉ đọc 'Mời bạn gặp thầy cô trực cổng'",
       tts_enabled: "Phát loa (worker nền)",
       tts_messages: "Nội dung loa; {short_name} = tên gọi",
       gallery_version: "Tự tăng khi dữ liệu khuôn mặt thay đổi",
@@ -2162,7 +2164,7 @@ function overallVerdict(e, layers) {
   if (fails.length) return { tone: "fail", title: "Vi phạm", sub: fails.map((l) => l.label).join(" · ") };
   if (!e.person) return { tone: "unknown", title: "Chưa nhận diện", sub: "Mời gặp giám thị trực cổng" };
   if (layers.some((l) => l.tone === "unknown")) return { tone: "unknown", title: "Cần xem lại", sub: "Có tiêu chí chưa xác định chắc chắn" };
-  return { tone: "pass", title: "Hợp lệ", sub: "Mời em qua cổng" };
+  return { tone: "pass", title: "Hợp lệ", sub: "Mời bạn qua cổng" };
 }
 const verdictOf = (e) => overallVerdict(e, analyzeLayers(e));
 
@@ -2180,6 +2182,37 @@ function chime(kind) {
       o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.4);
     }
   } catch (_) { /* trình duyệt chặn âm thanh */ }
+}
+
+// Âm thanh cảnh báo thu sẵn (/static/audio/*.wav), cùng quy tắc với checkin.audio.cues() ở trạm
+const AUDIO_ORDER = ["helmet", "vehicle", "uniform"];
+function audioCues(e, detail = true) {
+  if (isExemptEvent(e)) return ["chime_pass", "staff"];
+  if (!e.person) return ["chime_info", "unknown"];
+  const fails = new Set((e.violations || []).filter((v) => v.result === "fail").map((v) => v.violation_type));
+  if (fails.size) return ["chime_fail", ...(detail ? AUDIO_ORDER.filter((t) => fails.has(t)).map((t) => "fail_" + t) : []), "violation"];
+  return ["chime_pass", "pass"];
+}
+// Phát lần lượt; nhiều người cùng lượt thì xếp hàng (giữ tối đa 3 lượt chờ), lỗi tải file thì quay về tiếng bíp
+const cuePlayer = { queue: [], playing: false, cache: {} };
+function playCues(names) {
+  cuePlayer.queue.push(names);
+  if (cuePlayer.queue.length > 3) cuePlayer.queue.splice(0, cuePlayer.queue.length - 3);
+  if (!cuePlayer.playing) nextCue();
+}
+function nextCue() {
+  const cur = cuePlayer.queue[0];
+  if (!cur) { cuePlayer.playing = false; return; }
+  const name = cur.shift();
+  if (!cur.length) cuePlayer.queue.shift();
+  if (!name) { nextCue(); return; }
+  cuePlayer.playing = true;
+  const a = cuePlayer.cache[name] || (cuePlayer.cache[name] = new Audio(`/static/audio/${name}.wav`));
+  a.currentTime = 0;
+  a.onended = nextCue;
+  a.onerror = () => { if (name.startsWith("chime_")) chime(name.slice(6)); nextCue(); };
+  const p = a.play();
+  if (p && p.catch) p.catch(() => { if (name.startsWith("chime_")) chime(name.slice(6)); cuePlayer.queue = []; cuePlayer.playing = false; });
 }
 
 const fmtSize = (b) => (b >= 1 << 30 ? (b / (1 << 30)).toFixed(1) + " GB" : b >= 1 << 20 ? (b / (1 << 20)).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB");
@@ -2423,7 +2456,7 @@ const MonitorView = {
         <span class="mv-spacer"></span>
         <button v-if="canControl" class="mv-tool mv-barrier" :class="'t-' + barrier.tone" type="button" title="Cấu hình barrier (USB serial tới ESP32)" @click="barrierOpen = true"><span v-html="MI.gate"></span>{{ barrier.text }}</button>
         <button v-if="canControl && src.kind === 'file' && station.online" class="mv-tool" type="button" title="Phát lại từ đầu" @click="replay"><span v-html="MI.replay"></span>Phát lại</button>
-        <button class="mv-tool icon" type="button" :title="sound ? 'Tắt âm báo' : 'Bật âm báo'" @click="sound = !sound" v-html="sound ? MI.bell : MI.bellOff"></button>
+        <button class="mv-tool icon" type="button" :title="sound ? 'Tắt âm thanh cảnh báo' : 'Bật âm thanh cảnh báo (giọng đọc kết quả)'" @click="sound = !sound; sound && playCues(['chime_info'])" v-html="sound ? MI.bell : MI.bellOff"></button>
         <button class="mv-tool icon" type="button" :title="fs ? 'Thoát toàn màn hình' : 'Toàn màn hình'" @click="toggleFs" v-html="fs ? MI.shrink : MI.expand"></button>
       </div>
 
@@ -2541,7 +2574,7 @@ const MonitorView = {
       const who = e.person ? e.person.full_name + (e.person.class_name ? " · " + e.person.class_name : "") : "";
       banner.value = { event_id: e.event_id, tone: v.tone, title: v.title, name: who, sub: v.sub };
       clearTimeout(bannerTimer); bannerTimer = setTimeout(() => (banner.value = null), 4500);
-      if (sound.value) chime(v.tone);
+      if (sound.value) playCues(audioCues(e));
     };
 
     watch(() => props.lastMessage, (m) => {

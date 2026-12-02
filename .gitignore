@@ -40,6 +40,9 @@
 /tools/finetune/*
 !/tools/finetune/*.py
 !/tools/finetune/README.md
+!/tools/audio/
+/tools/audio/*
+!/tools/audio/*.py
 
 # Ba video đầu vào và hai video giới thiệu/demo đã dựng.
 /video test/*
