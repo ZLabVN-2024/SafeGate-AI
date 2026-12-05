@@ -1,0 +1,25 @@
+{
+  "trained_at": "2026-10-25T22:46:26.821352+00:00",
+  "data": "data\\uniform_labels\\crops",
+  "negatives": "eval_out\\datasets\\uniform_neg",
+  "counts": {
+    "ao_doan": 380,
+    "dong_phuc_mua_dong": 237,
+    "khong_dong_phuc": 2063,
+    "chot_ao_doan": 56,
+    "chot_dong_phuc_mua_dong": 56,
+    "chot_khong_dong_phuc": 48
+  },
+  "uniform_labels": [
+    "ao_doan",
+    "dong_phuc_mua_dong",
+    "chot_ao_doan",
+    "chot_dong_phuc_mua_dong",
+    "chot_khong_dong_phuc"
+  ],
+  "negative_label": "khong_dong_phuc",
+  "top_frac": 0.6,
+  "gate_data": "data\\gate_uniform",
+  "gate_repeat": 5,
+  "note": "Học trên toàn bộ ảnh; độ chính xác phải đo riêng bằng cách chia theo học sinh."
+}

@@ -1,8 +1,21 @@
 # Cài SafeGate AI từ mã nguồn
 
-Repo giữ mã nguồn, giao diện web, model tùy chỉnh và 5 video demo. CSDL, thông tin
+Repo giữ mã nguồn, giao diện web, toàn bộ model qua Git LFS và 5 video demo. CSDL, thông tin
 học sinh, ảnh đăng ký, ảnh bằng chứng, bộ dữ liệu train và `.env` không có trên Git.
 Cài mới sẽ tạo CSDL trống; tự tạo tài khoản quản trị và đăng ký FaceID khi cần.
+
+## 0. Tải model bằng Git LFS
+
+Cài [Git LFS](https://git-lfs.com/) trước khi clone repo. Với repo đã clone, chạy:
+
+```bash
+git lfs install
+git lfs pull
+```
+
+Các model pretrained, tùy chỉnh và backup nằm trong `models/` (khoảng 265 MiB).
+GitHub lưu dung lượng LFS riêng với dung lượng Git. Ưu tiên clone thay vì tải ZIP,
+vì ZIP có thể chỉ chứa pointer LFS. Hoàn tất bước này trước khi chạy Python hoặc Docker.
 
 ## 1. Chạy Python trên máy, PostgreSQL trong Docker
 
@@ -24,13 +37,13 @@ Giữ `.env` trên máy; không commit tệp này.
 uv sync --locked --no-dev
 docker compose up -d --wait postgres
 uv run checkin init-db
-uv run checkin models
 uv run checkin create-user admin --password "MAT_KHAU_CUA_BAN" --role admin
 uv run checkin seed-demo --camera-id lane-1 --source 0
 ```
 
-`checkin models` tải InsightFace buffalo_l và YOLO cho cả chế độ stream/chốt.
-Cần Internet ở lần đầu. Bốn model mũ/đồng phục/loại xe đã có trong `models/`.
+Nếu thiếu model pretrained, `uv run checkin models` có thể tải lại InsightFace
+buffalo_l và YOLO cho cả chế độ stream/chốt (cần Internet). Khi đã tải đủ bằng
+Git LFS thì không cần chạy lệnh này.
 Không cần bộ dữ liệu train để chạy. Máy chỉ dùng CPU có thể đặt
 `CHECKIN_ONNX_PROVIDERS=CPUExecutionProvider` trong `.env`.
 
@@ -63,8 +76,7 @@ hai khóa như mục 1. Không dùng bản sao CSDL từ máy cũ.
 ```bash
 mkdir -p data models
 docker compose -f docker-compose.yml build api station
-# Tải pretrained trước vì khi chạy bình thường models/ được gắn chỉ đọc.
-docker compose -f docker-compose.yml run --rm --no-deps --user 0 station checkin models
+# Model đã được tải bằng git lfs pull ở mục 0; models/ được gắn chỉ đọc.
 docker compose -f docker-compose.yml up -d postgres api worker
 docker compose exec api checkin create-user admin --password "MAT_KHAU_CUA_BAN" --role admin
 docker compose exec api checkin seed-demo --camera-id lane-1 --source 0

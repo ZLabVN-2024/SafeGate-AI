@@ -1,0 +1,31 @@
+{
+  "trained_at": "2026-10-27T08:13:18.863372+00:00",
+  "data": "data\\uniform_labels\\crops",
+  "negatives": "eval_out\\datasets\\uniform_neg",
+  "counts": {
+    "ao_doan": 616,
+    "dong_phuc_mua_dong": 445,
+    "khong_dong_phuc": 2767,
+    "ao_the_duc": 312
+  },
+  "uniform_labels": [
+    "ao_doan",
+    "dong_phuc_mua_dong",
+    "ao_the_duc"
+  ],
+  "negative_label": "khong_dong_phuc",
+  "top_frac": 0.6,
+  "gate_data": "data\\gate_uniform",
+  "gate_repeat": 5,
+  "note": "Cần thêm ảnh áo thể dục và ảnh áo thường phục sáng màu tại chốt trước khi bỏ ao_the_duc khỏi uniform_review_labels.",
+  "finetuned_from": "models/backup/uniform_cls_2026-10-25.pt",
+  "classes": [
+    "ao_doan",
+    "dong_phuc_mua_dong",
+    "khong_dong_phuc",
+    "ao_the_duc"
+  ],
+  "finetune_data": "Ảnh hành lang data/ẢNH ĐỒNG PHỤC*, 2.132 người COCO val2017 + Penn-Fudan (thường phục), ảnh chốt từ 5 video 'video test' (áo thể dục: 3 lượt video jzw)",
+  "finetune": "huấn luyện trên GPU (ảnh để sẵn trên GPU, tăng cường dữ liệu trên GPU), 20 epoch, đào ảnh khó thường phục",
+  "eval_leave_one_out": "Đồng phục đúng 22/25 người khi video/lượt đó không có trong dữ liệu học; 2 người ra 'chưa rõ'; 1 áo hồng bị nhận là áo thể dục -> luật uniform_review_labels tạm để áo thể dục ở mức 'cần xem lại'"
+}

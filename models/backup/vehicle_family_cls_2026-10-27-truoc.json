@@ -1,0 +1,14 @@
+{
+  "trained_at": "2026-10-27T07:42:16.093575+00:00",
+  "data": "data\\vehicle_crops",
+  "counts": {
+    "xe_dap": 1954,
+    "xe_dien": 6863,
+    "xe_may": 3318
+  },
+  "note": "Mới có 1 chiếc xe ga xăng trong dữ liệu chốt: cần thêm video nhiều xe ga xăng khác nhau để chắc chắn.",
+  "finetuned_from": "models/backup/vehicle_family_cls_2026-10-23.pt",
+  "finetune_data": "Ảnh cắt tại chốt từ 5 video 'video test' (17 lượt: 13 xe điện, 2 xe đạp, 2 lượt Honda Vision xăng) + 15 ảnh data/ẢNH XE",
+  "finetune": "khóa 9 lớp đầu (freeze=9), 15 epoch, AdamW lr0=0.002",
+  "eval_leave_one_video_out": "Phương tiện đúng 17/18 lượt (trước: 15/18); Honda Vision nhận đúng xe máy xăng ở cả 2 video khi video đó không có trong dữ liệu học (cùng một chiếc xe ở 2 video)"
+}

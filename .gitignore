@@ -1,6 +1,7 @@
-# Chỉ đưa mã nguồn, cấu hình chạy, model tùy chỉnh và video demo lên Git.
+# Đưa mã nguồn, cấu hình chạy, toàn bộ model và video demo lên Git.
 /*
 !/.gitignore
+!/.gitattributes
 !/.dockerignore
 !/.env.example
 !/README.md
@@ -22,17 +23,8 @@
 /docs/*
 !/docs/*.md
 
-# Model pretrained được tải bằng `checkin models`; bỏ backup và kết quả train.
-/models/*
-!/models/README.md
-!/models/helmet.pt
-!/models/helmet.json
-!/models/uniform_cls.pt
-!/models/uniform_cls.json
-!/models/vehicle_cls.pt
-!/models/vehicle_cls.json
-!/models/vehicle_family_cls.pt
-!/models/vehicle_family_cls.json
+# Model pretrained, model tùy chỉnh và backup được giữ trong models/.
+# Các trọng số .pt / .onnx được lưu bằng Git LFS (xem .gitattributes).
 
 # Giữ script, không giữ ảnh crop, nhãn huấn luyện và kết quả chạy.
 /tools/*

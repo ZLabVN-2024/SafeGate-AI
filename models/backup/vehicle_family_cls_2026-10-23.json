@@ -1,0 +1,10 @@
+{
+  "trained_at": "2026-10-23T16:04:12.717168+00:00",
+  "data": "data\\vehicle_crops",
+  "counts": {
+    "xe_dap": 1954,
+    "xe_dien": 6863,
+    "xe_may": 3318
+  },
+  "note": "Học trên toàn bộ ảnh; đo độc lập bằng ảnh chụp tại trường."
+}

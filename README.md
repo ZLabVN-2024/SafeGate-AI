@@ -18,13 +18,15 @@ Hướng dẫn thao tác trên dashboard cho nhà trường: [`docs/HUONG_DAN_SU
 
 ## Bản mã nguồn trên GitHub
 
-Repo gồm mã nguồn, giao diện, cấu hình chạy, model tùy chỉnh và **5 video demo**.
+Repo gồm mã nguồn, giao diện, cấu hình chạy, toàn bộ model (pretrained, tùy chỉnh,
+backup) qua **Git LFS** và **5 video demo**.
 Không kèm CSDL, danh sách học sinh, ảnh đăng ký, ảnh bằng chứng, dữ liệu huấn luyện,
-model backup hoặc khóa trong `.env`. Các tệp gốc trên máy được giữ nguyên và bỏ qua
+hoặc khóa trong `.env`. Các tệp gốc trên máy được giữ nguyên và bỏ qua
 bởi `.gitignore`.
 
-**Cài mới từ CSDL trống:** xem [CAI_DAT.md](CAI_DAT.md). Model pretrained được tải
-bằng `uv run checkin models`; model tùy chỉnh có sẵn trong [models/](models/README.md).
+**Cài mới từ CSDL trống:** xem [CAI_DAT.md](CAI_DAT.md). Cài Git LFS rồi chạy
+`git lfs install` và `git lfs pull` để tải toàn bộ model trong [models/](models/README.md).
+Lệnh `uv run checkin models` chỉ cần khi muốn tải lại model pretrained bị thiếu.
 Video xem trước và đầu vào chạy thử: [video test/](video%20test/README.md).
 Chưa đăng ký FaceID thì kết quả khuôn mặt sẽ là chưa nhận diện.
 
@@ -43,11 +45,13 @@ Chưa đăng ký FaceID thì kết quả khuôn mặt sẽ là chưa nhận di�
 Yêu cầu: [uv](https://docs.astral.sh/uv/), Docker (cho PostgreSQL). GPU NVIDIA là tùy chọn (CPU vẫn chạy được, chậm hơn).
 
 ```powershell
+git lfs install
+git lfs pull                             # tải trọng số model từ Git LFS
 uv sync                                  # Python 3.12 + thư viện (torch CUDA 12.6, onnxruntime-gpu)
 docker compose up -d --wait postgres     # chỉ bật PostgreSQL 16 tại localhost:5432
 copy .env.example .env                   # chỉnh CHECKIN_JWT_SECRET, CHECKIN_GATEWAY_API_KEY
 uv run checkin init-db                   # tạo schema (alembic upgrade head)
-uv run checkin models                    # tải InsightFace buffalo_l + YOLO11n/YOLO11m vào models/
+uv run checkin models                    # tùy chọn: tải lại pretrained bị thiếu
 uv run checkin create-user admin --password <mat-khau> --role admin
 uv run checkin seed-demo --camera-id cam-01 --source 0   # camera webcam 0 + vài lớp mẫu
 ```
